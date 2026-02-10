@@ -1,0 +1,18 @@
+```mermaid
+flowchart LR
+    SYSTICK["<a href='../portable/RVDS/ARM_CM3/port.c#L444'>xPortSysTickHandler()</a><br/>SysTick中断入口(portable层)"]
+    RAISE["<a href='../portable/RVDS/ARM_CM3/portmacro.h#L197'>vPortRaiseBASEPRI()</a><br/>提高BASEPRI(临界保护)"]
+    INC["<a href='../tasks.c#L4735'>xTaskIncrementTick()</a><br/>Tick递增+超时扫描"]
+    SWDL["<a href='../tasks.c#L264'>taskSWITCH_DELAYED_LISTS()</a><br/>Tick溢出→切换延时链表"]
+    READY["<a href='../tasks.c#L284'>prvAddTaskToReadyList()</a><br/>到期任务→加入就绪队列"]
+    HOOK["<a href='../include/task.h#L1986'>vApplicationTickHook()</a><br/>Tick Hook(可选)"]
+    PEND["<a href='../portable/RVDS/ARM_CM3/portmacro.h#L101'>portNVIC_PENDSVSET_BIT</a><br/>PendSV挂起(触发切换)"]
+
+    SYSTICK -->|<a href='../portable/RVDS/ARM_CM3/port.c#L451'>call</a>| RAISE
+    SYSTICK -->|<a href='../portable/RVDS/ARM_CM3/port.c#L455'>call</a>| INC
+    INC -->|<a href='../tasks.c#L4764'>call</a>| SWDL
+    INC -->|<a href='../tasks.c#L4832'>call</a>| READY
+    INC -->|<a href='../tasks.c#L4910'>call</a>| HOOK
+    INC -->|<a href='../tasks.c#L4974'>call</a>| HOOK
+    SYSTICK -->|<a href='../portable/RVDS/ARM_CM3/port.c#L461'>xTaskIncrementTick返回pdTRUE</a>| PEND
+```
